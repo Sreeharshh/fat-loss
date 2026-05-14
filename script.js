@@ -1,3 +1,5 @@
+let macroChart = null;
+
 const vegBreakfasts = [
     "Puttu with Kadala Curry (1 cup)",
     "Idiyappam with Vegetable Stew (3 nos)",
@@ -113,6 +115,11 @@ document.getElementById('diet-form').addEventListener('submit', function(e) {
     document.getElementById('carbs-result').textContent = carbsTarget;
     document.getElementById('water-result').textContent = waterIntake;
 
+    // Update Visualization
+    updateCharts(proteinTarget, carbsTarget, fatsTarget);
+    updateProgressRings(proteinTarget, carbsTarget, fatsTarget, targetCalories);
+    updateStreak();
+
     // Generate Daily Blueprint and Grocery List
     generateDailyBlueprint(preference, targetCalories, proteinTarget);
     generateGroceryList(preference);
@@ -122,6 +129,148 @@ document.getElementById('diet-form').addEventListener('submit', function(e) {
     document.getElementById('result-section').classList.remove('hidden');
     document.getElementById('result-section').classList.add('fade-in');
 });
+
+// Advanced Features Logic
+
+// 1. Theme Toggle
+document.getElementById('theme-toggle').addEventListener('click', () => {
+    document.body.classList.toggle('light-mode');
+    const isLight = document.body.classList.contains('light-mode');
+    localStorage.setItem('theme', isLight ? 'light' : 'dark');
+});
+
+// Load saved theme
+if (localStorage.getItem('theme') === 'light') {
+    document.body.classList.add('light-mode');
+}
+
+// 2. Chart.js Visualization
+function updateCharts(p, c, f) {
+    const ctx = document.getElementById('macroChart').getContext('2d');
+    
+    if (macroChart) {
+        macroChart.destroy();
+    }
+
+    macroChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Protein (g)', 'Carbs (g)', 'Fats (g)'],
+            datasets: [{
+                data: [p, c, f],
+                backgroundColor: ['#10b981', '#3b82f6', '#f59e0b'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { color: getComputedStyle(document.body).getPropertyValue('--text-main') }
+                }
+            }
+        }
+    });
+}
+
+// 3. Progress Rings
+function updateProgressRings(p, c, f, totalCals) {
+    const setRing = (id, percent) => {
+        const ring = document.getElementById(id);
+        const radius = ring.r.baseVal.value;
+        const circumference = 2 * Math.PI * radius;
+        const offset = circumference - (percent / 100) * circumference;
+        ring.style.strokeDashoffset = offset;
+    };
+
+    // Arbitrary target percentages for visualization
+    setRing('protein-ring', Math.min((p * 4 / totalCals) * 400, 100));
+    setRing('carbs-ring', Math.min((c * 4 / totalCals) * 200, 100));
+    setRing('fats-ring', Math.min((f * 9 / totalCals) * 300, 100));
+}
+
+// 4. Streak Counter
+function updateStreak() {
+    const today = new Date().toDateString();
+    const lastVisit = localStorage.getItem('lastVisit');
+    let streak = parseInt(localStorage.getItem('streak') || '0');
+
+    if (lastVisit !== today) {
+        if (lastVisit === new Date(Date.now() - 86400000).toDateString()) {
+            streak++;
+        } else {
+            streak = 1;
+        }
+        localStorage.setItem('lastVisit', today);
+        localStorage.setItem('streak', streak);
+    }
+    // You could show this in the UI if needed
+}
+
+// 5. Before/After Slider
+const slider = document.getElementById('before-after-slider');
+const afterImg = document.getElementById('after-img');
+const handle = document.getElementById('slider-handle');
+
+function moveSlider(e) {
+    const rect = slider.getBoundingClientRect();
+    let x = (e.pageX || e.touches[0].pageX) - rect.left;
+    if (x < 0) x = 0;
+    if (x > rect.width) x = rect.width;
+    
+    const percent = (x / rect.width) * 100;
+    afterImg.style.width = percent + '%';
+    handle.style.left = percent + '%';
+}
+
+slider.addEventListener('mousemove', moveSlider);
+slider.addEventListener('touchmove', moveSlider);
+
+// 6. AI Chatbot
+const chatbotTrigger = document.getElementById('chatbot-trigger');
+const chatbotWindow = document.getElementById('chatbot-window');
+const chatMessages = document.getElementById('chat-messages');
+const chatInput = document.getElementById('chat-input');
+const chatSend = document.getElementById('chat-send');
+
+chatbotTrigger.addEventListener('click', () => {
+    chatbotWindow.classList.toggle('active');
+});
+
+function addMessage(text, isBot = true) {
+    const msg = document.createElement('div');
+    msg.className = `message ${isBot ? 'bot-msg' : 'user-msg'}`;
+    msg.textContent = text;
+    chatMessages.appendChild(msg);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function handleChat() {
+    const input = chatInput.value.trim().toLowerCase();
+    if (!input) return;
+
+    addMessage(chatInput.value, false);
+    chatInput.value = '';
+
+    setTimeout(() => {
+        let response = "That's a great question! For fat loss, focus on staying in your caloric deficit and hitting your protein target.";
+        
+        if (input.includes('protein')) response = "Protein is key! Aim for 1.8g per kg of body weight to preserve muscle while losing fat. Good Kerala sources include eggs, fish, and pulses.";
+        if (input.includes('rice')) response = "Rice is fine in moderation! Matta rice (red rice) is a better option due to its higher fiber content.";
+        if (input.includes('oil') || input.includes('fat')) response = "Watch out for hidden fats! Coconut oil is healthy but very calorie-dense. Try to limit it to 1-2 teaspoons per meal.";
+        if (input.includes('water')) response = "Hydration is crucial. It helps with metabolism and keeps you feeling full!";
+        
+        addMessage(response);
+    }, 1000);
+}
+
+chatSend.addEventListener('click', handleChat);
+chatInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') handleChat();
+});
+
 
 function generateDailyBlueprint(preference, targetCalories, proteinTarget) {
     const blueprintBody = document.getElementById('daily-blueprint-body');

@@ -10,6 +10,7 @@
 <body>
     <div class="container">
         <header>
+            <button id="theme-toggle" class="theme-toggle" title="Toggle Light/Dark Mode">🌓</button>
             <h1>Kerala Diet Planner</h1>
             <p>Generate your personalized fat-loss meal plan</p>
         </header>
@@ -88,6 +89,39 @@
                     </div>
                 </div>
 
+                <!-- Progress & Visualization Section -->
+                <div class="card" style="margin-top: 2rem;">
+                    <h2>Nutrition Breakdown</h2>
+                    <div class="progress-container">
+                        <div class="ring-item">
+                            <svg class="ring-svg"><circle class="ring-bg" cx="50" cy="50" r="45"/><circle id="protein-ring" class="ring-progress" cx="50" cy="50" r="45"/></svg>
+                            <p>Protein</p>
+                        </div>
+                        <div class="ring-item">
+                            <svg class="ring-svg"><circle class="ring-bg" cx="50" cy="50" r="45"/><circle id="carbs-ring" class="ring-progress" cx="50" cy="50" r="45" style="stroke: #3b82f6;"/></svg>
+                            <p>Carbs</p>
+                        </div>
+                        <div class="ring-item">
+                            <svg class="ring-svg"><circle class="ring-bg" cx="50" cy="50" r="45"/><circle id="fats-ring" class="ring-progress" cx="50" cy="50" r="45" style="stroke: #f59e0b;"/></svg>
+                            <p>Fats</p>
+                        </div>
+                    </div>
+                    <div style="height: 300px; margin-top: 2rem;">
+                        <canvas id="macroChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Progress Comparison -->
+                <div class="card" style="margin-top: 2rem;">
+                    <h2>Visual Progress</h2>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Slide to see your potential 12-week transformation.</p>
+                    <div class="slider-container" id="before-after-slider">
+                        <div class="slider-img" style="background-image: url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&q=80&w=800');"></div>
+                        <div class="slider-img after-img" id="after-img" style="background-image: url('https://images.unsplash.com/photo-1583454110551-21f2fa2ec617?auto=format&fit=crop&q=80&w=800');"></div>
+                        <div class="slider-handle" id="slider-handle">↔</div>
+                    </div>
+                </div>
+
                 <div class="plan-container card">
                     <h2>Daily Meal Blueprint</h2>
                     <p style="color: var(--text-muted); margin-bottom: 1rem; font-size: 0.9rem;">Follow this structure daily to hit your targets sustainably.</p>
@@ -158,6 +192,21 @@
         </footer>
     </div>
 
+    <!-- AI Chatbot UI -->
+    <div class="chatbot-trigger" id="chatbot-trigger">💬</div>
+    <div class="chatbot-window" id="chatbot-window">
+        <div class="chat-header">Diet Assistant AI</div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="message bot-msg">Hello! I'm your Kerala Diet Assistant. How can I help you today?</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chat-input" placeholder="Ask about protein, rice, or tips...">
+            <button id="chat-send" style="background: none; border: none; cursor: pointer;">🚀</button>
+        </div>
+    </div>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
